@@ -12,12 +12,18 @@ the integration never writes to the battery.
 
 - Set up from the UI, one device per battery (identified by its serial number)
 - Fast Modbus values (default every 10 s): state of charge, battery power, charge and discharge power,
-  grid power, state, grid frequency, installed capacity, charged energy counter
+  grid power, state, grid frequency, installed capacity, usable energy and free capacity, available
+  charge and discharge power, charged energy counter
 - With web interface credentials (every 60 s): state of health, charge cycles, operating time,
   energy counters (charged / discharged on the AC side and at the battery, grid import / export),
   grid voltage and currents, battery voltage and current, cell voltages, module, ambient, inverter
   and EMS temperatures, fan speed, power limits, active errors (with details as attributes)
 - Energy-dashboard ready: power and energy sensors carry the right device and state classes
+- Energy counters are guarded: a reading that goes backwards (the EMS briefly reports 0 while it
+  restarts) or jumps by more than 10 kW worth of energy is ignored, so it does not show up as a meter
+  reset in the statistics. A new baseline is accepted after 10 plausible readings in a row.
+- Settings → Devices & services → VARTA pulse neo → ⋮ → *Reconfigure* changes host, port, unit ID
+  or login, for example after the battery got a new IP address; the serial number is checked
 - Diagnostics download (credentials redacted)
 
 ## Installation
@@ -29,7 +35,7 @@ the integration never writes to the battery.
 
 ### Manual
 
-Copy `custom_components/varta_pulse_neo` into your `config/custom_components/` folder and restart.
+Copy `custom_components/varta_pulse_neo_local` into your `config/custom_components/` folder and restart.
 
 ## Setup
 
@@ -43,6 +49,13 @@ Settings → Devices & services → Add integration → **VARTA pulse neo**.
 | Username / password | empty | Optional: the customer login of the battery's web interface (`https://<ip>`). Enables the extra sensors. |
 
 The Modbus polling interval can be changed in the integration's options.
+
+### Upgrading from 0.1.x
+
+0.2.0 renamed the integration domain from `varta_pulse_neo` to `varta_pulse_neo_local` to avoid a clash
+with another community integration of the same name. Update via HACS, restart, delete the old
+*VARTA pulse neo* entry (it shows as not loaded) and add the integration again. Entity IDs can be
+renamed back to the old ones afterwards to keep dashboards and history.
 
 ## Data sources
 
@@ -64,10 +77,15 @@ The Modbus polling interval can be changed in the integration's options.
 | 1072 | uint16 | Error code |
 | 1078 | int16 | Grid power in W (negative = import) |
 | 1082 | uint16 | Grid frequency in 0.01 Hz |
+| 1083 / 1084 | uint16 | Available AC charge / discharge power in W |
+| 1085 / 1086 | uint16 | Usable energy for charging / discharging in Wh |
+| 1087 | int16 | Reactive power in var |
 | 1102 | uint16 | PV power in W (only with an external PV sensor) |
 
-Register addresses were collected from community sources and verified against a real device.
-The VARTA Modbus specification itself is not part of this repository.
+Register addresses follow VARTA's public Modbus TCP documentation (table version 13) plus the
+community-known error code register 1072, and were verified against a real device. The VARTA
+specification itself is not part of this repository. The scale factor registers 2066–2086 read 0 on
+the pulse neo and are not applied. The integration never writes to the device.
 
 ### Web interface
 

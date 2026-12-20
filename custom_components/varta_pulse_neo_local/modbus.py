@@ -129,6 +129,11 @@ class ModbusData:
     error_code: int
     grid_power: int
     grid_frequency: float
+    available_charge_power: int
+    available_discharge_power: int
+    usable_charge_energy: int
+    usable_discharge_energy: int
+    reactive_power: int
     pv_power: int | None
 
     @property
@@ -166,6 +171,11 @@ def decode(block: list[int], pv: int | None) -> ModbusData:
         error_code=r(1072),
         grid_power=_int16(r(1078)),
         grid_frequency=r(1082) / 100,
+        available_charge_power=r(1083),
+        available_discharge_power=r(1084),
+        usable_charge_energy=r(1085),
+        usable_discharge_energy=r(1086),
+        reactive_power=_int16(r(1087)),
         pv_power=pv,
     )
 

@@ -17,6 +17,16 @@
           "username": "Username",
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "description": "Change the connection, for example after the battery got a new IP address. Leave the password empty to keep the stored one. Clear username and password to use Modbus only.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID",
+          "username": "Web interface username",
+          "password": "Web interface password"
+        }
       }
     },
     "error": {
@@ -27,7 +37,9 @@
     },
     "abort": {
       "already_configured": "This battery is already configured.",
-      "reauth_successful": "Login updated."
+      "reauth_successful": "Login updated.",
+      "reconfigure_successful": "Connection updated.",
+      "wrong_device": "This is a different battery (other serial number)."
     }
   },
   "options": {
@@ -191,6 +203,21 @@
       },
       "max_discharge_power": {
         "name": "Maximum discharge power"
+      },
+      "usable_discharge_energy": {
+        "name": "Usable energy (discharge)"
+      },
+      "usable_charge_energy": {
+        "name": "Free capacity (charge)"
+      },
+      "available_charge_power": {
+        "name": "Available charge power"
+      },
+      "available_discharge_power": {
+        "name": "Available discharge power"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
       }
     }
   }

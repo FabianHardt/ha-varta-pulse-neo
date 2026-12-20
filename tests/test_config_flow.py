@@ -4,9 +4,9 @@ from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.varta_pulse_neo.api import WebApiAuthError
-from custom_components.varta_pulse_neo.const import DOMAIN
-from custom_components.varta_pulse_neo.modbus import ModbusError
+from custom_components.varta_pulse_neo_local.api import WebApiAuthError
+from custom_components.varta_pulse_neo_local.const import DOMAIN
+from custom_components.varta_pulse_neo_local.modbus import ModbusError
 
 USER_INPUT = {"host": "192.0.2.10", "port": 502, "unit_id": 1}
 
@@ -19,7 +19,7 @@ async def _start(hass):
 
 async def test_modbus_only(hass, mock_modbus, mock_web):
     result = await _start(hass)
-    with patch("custom_components.varta_pulse_neo.async_setup_entry", return_value=True):
+    with patch("custom_components.varta_pulse_neo_local.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == USER_INPUT
@@ -29,7 +29,7 @@ async def test_modbus_only(hass, mock_modbus, mock_web):
 async def test_with_credentials(hass, mock_modbus, mock_web):
     result = await _start(hass)
     user_input = {**USER_INPUT, "username": "user", "password": "secret"}
-    with patch("custom_components.varta_pulse_neo.async_setup_entry", return_value=True):
+    with patch("custom_components.varta_pulse_neo_local.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["username"] == "user"
@@ -38,7 +38,7 @@ async def test_with_credentials(hass, mock_modbus, mock_web):
 async def test_cannot_connect(hass):
     result = await _start(hass)
     with patch(
-        "custom_components.varta_pulse_neo.config_flow.read_all",
+        "custom_components.varta_pulse_neo_local.config_flow.read_all",
         AsyncMock(side_effect=ModbusError("down")),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
@@ -48,7 +48,7 @@ async def test_cannot_connect(hass):
 async def test_invalid_auth(hass, mock_modbus):
     result = await _start(hass)
     with patch(
-        "custom_components.varta_pulse_neo.api.WebApiClient.login",
+        "custom_components.varta_pulse_neo_local.api.WebApiClient.login",
         AsyncMock(side_effect=WebApiAuthError("no")),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -77,9 +77,48 @@ async def test_options(hass):
     entry = MockConfigEntry(domain=DOMAIN, unique_id="123456789", data=USER_INPUT)
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    with patch("custom_components.varta_pulse_neo.async_setup_entry", return_value=True):
+    with patch("custom_components.varta_pulse_neo_local.async_setup_entry", return_value=True):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"], {"scan_interval": 30}
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {"scan_interval": 30}
+
+
+def _entry(hass, **data):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="123456789", data={**USER_INPUT, **data})
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_reconfigure_new_host(hass, mock_modbus, mock_web):
+    entry = _entry(hass, username="user", password="secret")
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "reconfigure"
+    with patch("custom_components.varta_pulse_neo_local.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**USER_INPUT, "host": "192.0.2.20", "username": "user"}
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data["host"] == "192.0.2.20"
+    assert entry.data["password"] == "secret"
+
+
+async def test_reconfigure_drop_credentials(hass, mock_modbus, mock_web):
+    entry = _entry(hass, username="user", password="secret")
+    result = await entry.start_reconfigure_flow(hass)
+    with patch("custom_components.varta_pulse_neo_local.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data == USER_INPUT
+
+
+async def test_reconfigure_wrong_device(hass, mock_modbus, mock_web):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="987654321", data=USER_INPUT)
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "wrong_device"
+    assert entry.unique_id == "987654321"

@@ -17,6 +17,7 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfFrequency,
     UnitOfPower,
+    UnitOfReactivePower,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -104,6 +105,49 @@ MODBUS_SENSORS: tuple[VartaModbusSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
         suggested_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         value_fn=lambda d: d.charged_energy,
+    ),
+    VartaModbusSensorDescription(
+        key="usable_discharge_energy",
+        translation_key="usable_discharge_energy",
+        device_class=SensorDeviceClass.ENERGY_STORAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
+        suggested_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=2,
+        value_fn=lambda d: d.usable_discharge_energy,
+    ),
+    VartaModbusSensorDescription(
+        key="usable_charge_energy",
+        translation_key="usable_charge_energy",
+        device_class=SensorDeviceClass.ENERGY_STORAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
+        suggested_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=2,
+        value_fn=lambda d: d.usable_charge_energy,
+    ),
+    VartaModbusSensorDescription(
+        key="available_charge_power",
+        translation_key="available_charge_power",
+        **POWER,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.available_charge_power,
+    ),
+    VartaModbusSensorDescription(
+        key="available_discharge_power",
+        translation_key="available_discharge_power",
+        **POWER,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.available_discharge_power,
+    ),
+    VartaModbusSensorDescription(
+        key="reactive_power",
+        translation_key="reactive_power",
+        device_class=SensorDeviceClass.REACTIVE_POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfReactivePower.VOLT_AMPERE_REACTIVE,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.reactive_power,
     ),
     VartaModbusSensorDescription(
         key="capacity",

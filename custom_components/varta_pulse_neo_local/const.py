@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-DOMAIN = "varta_pulse_neo"
+DOMAIN = "varta_pulse_neo_local"
 MANUFACTURER = "VARTA"
 MODEL = "pulse neo"
 

@@ -1,4 +1,4 @@
-from custom_components.varta_pulse_neo.modbus import decode
+from custom_components.varta_pulse_neo_local.modbus import decode
 
 from .conftest import REAL_BLOCK, block_with
 
@@ -15,6 +15,15 @@ def test_decode_real_registers():
     assert data.grid_power == -1277
     assert data.grid_frequency == 50.0
     assert data.timestamp == 1_797_796_073
+    assert data.available_charge_power == 2500
+    assert data.available_discharge_power == 0
+    assert data.usable_charge_energy == 5867
+    assert data.usable_discharge_energy == 0
+    assert data.reactive_power == 0
+
+
+def test_reactive_power_is_signed():
+    assert decode(block_with(r1087=-120), None).reactive_power == -120
 
 
 def test_charge_and_discharge_split():
