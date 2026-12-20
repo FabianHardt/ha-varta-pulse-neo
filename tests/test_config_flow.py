@@ -122,3 +122,18 @@ async def test_reconfigure_wrong_device(hass, mock_modbus, mock_web):
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "wrong_device"
     assert entry.unique_id == "987654321"
+
+
+async def test_reconfigure_loaded_entry_reloads_once(hass, mock_modbus, mock_web, caplog):
+    entry = _entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, "username": "u", "password": "p"}
+    )
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    assert entry.runtime_data.web is not None
+    assert "update listener" not in caplog.text

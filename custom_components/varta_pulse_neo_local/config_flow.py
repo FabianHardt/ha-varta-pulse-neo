@@ -103,7 +103,11 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
             serial, errors = await self._validate(user_input)
             if not errors:
                 await self.async_set_unique_id(serial)
-                self._abort_if_unique_id_configured(updates={CONF_HOST: user_input[CONF_HOST]})
+                # The entry's update listener reloads it; a second reload from the flow is reported
+                # as a bug by Home Assistant.
+                self._abort_if_unique_id_configured(
+                    updates={CONF_HOST: user_input[CONF_HOST]}, reload_on_update=False
+                )
                 return self.async_create_entry(title=f"VARTA {MODEL}", data=self._clean(user_input))
         return self.async_show_form(
             step_id="user",
@@ -127,7 +131,8 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 await self.async_set_unique_id(serial)
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
-                return self.async_update_reload_and_abort(entry, data=self._clean(user_input))
+                self.hass.config_entries.async_update_entry(entry, data=self._clean(user_input))
+                return self.async_abort(reason="reconfigure_successful")
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
@@ -157,7 +162,10 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
             except WebApiError:
                 errors["base"] = "web_cannot_connect"
             else:
-                return self.async_update_reload_and_abort(entry, data_updates=user_input)
+                self.hass.config_entries.async_update_entry(
+                    entry, data={**entry.data, **user_input}
+                )
+                return self.async_abort(reason="reauth_successful")
         return self.async_show_form(
             step_id="reauth_confirm", data_schema=REAUTH_SCHEMA, errors=errors
         )
