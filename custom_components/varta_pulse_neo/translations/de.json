@@ -41,6 +41,9 @@
   },
   "entity": {
     "sensor": {
+      "soc": {
+        "name": "Ladezustand"
+      },
       "battery_power": {
         "name": "Akkuleistung"
       },

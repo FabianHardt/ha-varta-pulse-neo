@@ -43,6 +43,7 @@ POWER = {
 MODBUS_SENSORS: tuple[VartaModbusSensorDescription, ...] = (
     VartaModbusSensorDescription(
         key="soc",
+        translation_key="soc",
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=PERCENTAGE,

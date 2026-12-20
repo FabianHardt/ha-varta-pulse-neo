@@ -41,6 +41,9 @@
   },
   "entity": {
     "sensor": {
+      "soc": {
+        "name": "State of charge"
+      },
       "battery_power": {
         "name": "Battery power"
       },
