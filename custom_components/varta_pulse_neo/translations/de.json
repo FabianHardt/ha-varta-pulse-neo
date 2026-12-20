@@ -1,0 +1,179 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Verbindung zur VARTA pulse neo über Modbus TCP. Benutzer und Passwort der Weboberfläche sind optional und schalten weitere Sensoren frei (Temperaturen, Zyklen, Energiezähler).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus-Geräte-ID",
+          "username": "Benutzer der Weboberfläche",
+          "password": "Passwort der Weboberfläche"
+        }
+      },
+      "reauth_confirm": {
+        "description": "Die Weboberfläche hat die Anmeldung abgelehnt. Bitte Zugangsdaten erneut eingeben.",
+        "data": {
+          "username": "Benutzer",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Gerät per Modbus TCP nicht erreichbar.",
+      "web_cannot_connect": "Weboberfläche nicht erreichbar.",
+      "invalid_auth": "Benutzer oder Passwort falsch.",
+      "incomplete_credentials": "Benutzer und Passwort entweder beide oder keines angeben."
+    },
+    "abort": {
+      "already_configured": "Dieser Speicher ist bereits eingerichtet.",
+      "reauth_successful": "Anmeldung aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Modbus-Abfrageintervall (Sekunden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_power": {
+        "name": "Akkuleistung"
+      },
+      "charge_power": {
+        "name": "Ladeleistung"
+      },
+      "discharge_power": {
+        "name": "Entladeleistung"
+      },
+      "grid_power": {
+        "name": "Netzleistung"
+      },
+      "pv_power": {
+        "name": "PV-Leistung"
+      },
+      "apparent_power": {
+        "name": "Scheinleistung"
+      },
+      "charged_energy_total": {
+        "name": "Geladene Energie (Modbus)"
+      },
+      "capacity": {
+        "name": "Installierte Kapazität"
+      },
+      "grid_frequency": {
+        "name": "Netzfrequenz"
+      },
+      "battery_modules": {
+        "name": "Batteriemodule"
+      },
+      "error_code": {
+        "name": "Fehlercode"
+      },
+      "soh": {
+        "name": "Gesundheitszustand"
+      },
+      "cycles": {
+        "name": "Ladezyklen"
+      },
+      "target_power": {
+        "name": "Zielleistung"
+      },
+      "active_time": {
+        "name": "Betriebszeit"
+      },
+      "charged_energy": {
+        "name": "Geladene Energie"
+      },
+      "discharged_energy": {
+        "name": "Entladene Energie"
+      },
+      "grid_import_energy": {
+        "name": "Netzbezug"
+      },
+      "grid_export_energy": {
+        "name": "Netzeinspeisung"
+      },
+      "pv_energy": {
+        "name": "PV-Energie"
+      },
+      "grid_voltage": {
+        "name": "Netzspannung"
+      },
+      "grid_current_l1": {
+        "name": "Netzstrom L1"
+      },
+      "grid_current_l2": {
+        "name": "Netzstrom L2"
+      },
+      "grid_current_l3": {
+        "name": "Netzstrom L3"
+      },
+      "battery_voltage": {
+        "name": "Akkuspannung"
+      },
+      "battery_current": {
+        "name": "Akkustrom"
+      },
+      "cell_voltage_min": {
+        "name": "Minimale Zellspannung"
+      },
+      "cell_voltage_max": {
+        "name": "Maximale Zellspannung"
+      },
+      "cell_voltage_avg": {
+        "name": "Mittlere Zellspannung"
+      },
+      "max_charge_current": {
+        "name": "Maximaler Ladestrom"
+      },
+      "max_discharge_current": {
+        "name": "Maximaler Entladestrom"
+      },
+      "module_temperature": {
+        "name": "Modultemperatur"
+      },
+      "module_temperature_1": {
+        "name": "Modultemperatur 1"
+      },
+      "module_temperature_2": {
+        "name": "Modultemperatur 2"
+      },
+      "ambient_temperature": {
+        "name": "Umgebungstemperatur"
+      },
+      "inverter_temperature": {
+        "name": "Wechselrichtertemperatur"
+      },
+      "charger_temperature": {
+        "name": "Ladertemperatur"
+      },
+      "fan_speed": {
+        "name": "Lüfterdrehzahl"
+      },
+      "active_errors": {
+        "name": "Aktive Fehler"
+      },
+      "state": {
+        "name": "Zustand",
+        "state": {
+          "busy": "Beschäftigt",
+          "run": "Bereit",
+          "charge": "Laden",
+          "discharge": "Entladen",
+          "standby": "Standby",
+          "error": "Fehler",
+          "passive": "Passiv (Service)",
+          "islanding": "Inselbetrieb",
+          "deep_sleep": "Tiefschlaf",
+          "shutdown": "Heruntergefahren",
+          "off": "Aus"
+        }
+      }
+    }
+  }
+}

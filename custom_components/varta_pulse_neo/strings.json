@@ -1,0 +1,179 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Connect to the VARTA pulse neo over Modbus TCP. Username and password of the web interface are optional and enable additional sensors (temperatures, cycles, energy counters).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID",
+          "username": "Web interface username",
+          "password": "Web interface password"
+        }
+      },
+      "reauth_confirm": {
+        "description": "The web interface rejected the login. Enter the credentials again.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the device over Modbus TCP.",
+      "web_cannot_connect": "Cannot reach the web interface.",
+      "invalid_auth": "Username or password is wrong.",
+      "incomplete_credentials": "Enter both username and password, or neither."
+    },
+    "abort": {
+      "already_configured": "This battery is already configured.",
+      "reauth_successful": "Login updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Modbus polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "charge_power": {
+        "name": "Charge power"
+      },
+      "discharge_power": {
+        "name": "Discharge power"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "pv_power": {
+        "name": "PV power"
+      },
+      "apparent_power": {
+        "name": "Apparent power"
+      },
+      "charged_energy_total": {
+        "name": "Charged energy (Modbus)"
+      },
+      "capacity": {
+        "name": "Installed capacity"
+      },
+      "grid_frequency": {
+        "name": "Grid frequency"
+      },
+      "battery_modules": {
+        "name": "Battery modules"
+      },
+      "error_code": {
+        "name": "Error code"
+      },
+      "soh": {
+        "name": "State of health"
+      },
+      "cycles": {
+        "name": "Charge cycles"
+      },
+      "target_power": {
+        "name": "Target power"
+      },
+      "active_time": {
+        "name": "Operating time"
+      },
+      "charged_energy": {
+        "name": "Charged energy"
+      },
+      "discharged_energy": {
+        "name": "Discharged energy"
+      },
+      "grid_import_energy": {
+        "name": "Grid import"
+      },
+      "grid_export_energy": {
+        "name": "Grid export"
+      },
+      "pv_energy": {
+        "name": "PV energy"
+      },
+      "grid_voltage": {
+        "name": "Grid voltage"
+      },
+      "grid_current_l1": {
+        "name": "Grid current L1"
+      },
+      "grid_current_l2": {
+        "name": "Grid current L2"
+      },
+      "grid_current_l3": {
+        "name": "Grid current L3"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "cell_voltage_min": {
+        "name": "Minimum cell voltage"
+      },
+      "cell_voltage_max": {
+        "name": "Maximum cell voltage"
+      },
+      "cell_voltage_avg": {
+        "name": "Average cell voltage"
+      },
+      "max_charge_current": {
+        "name": "Maximum charge current"
+      },
+      "max_discharge_current": {
+        "name": "Maximum discharge current"
+      },
+      "module_temperature": {
+        "name": "Module temperature"
+      },
+      "module_temperature_1": {
+        "name": "Module temperature 1"
+      },
+      "module_temperature_2": {
+        "name": "Module temperature 2"
+      },
+      "ambient_temperature": {
+        "name": "Ambient temperature"
+      },
+      "inverter_temperature": {
+        "name": "Inverter temperature"
+      },
+      "charger_temperature": {
+        "name": "Charger temperature"
+      },
+      "fan_speed": {
+        "name": "Fan speed"
+      },
+      "active_errors": {
+        "name": "Active errors"
+      },
+      "state": {
+        "name": "State",
+        "state": {
+          "busy": "Busy",
+          "run": "Ready",
+          "charge": "Charging",
+          "discharge": "Discharging",
+          "standby": "Standby",
+          "error": "Error",
+          "passive": "Passive (service)",
+          "islanding": "Island mode",
+          "deep_sleep": "Deep sleep",
+          "shutdown": "Shutdown",
+          "off": "Off"
+        }
+      }
+    }
+  }
+}
