@@ -1,7 +1,12 @@
+import copy
+from unittest.mock import AsyncMock, patch
+
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.varta_pulse_neo.const import DOMAIN
+from custom_components.varta_pulse_neo_local.const import DOMAIN
+
+from .conftest import WEB_DATA
 
 DATA = {"host": "192.0.2.10", "port": 502, "unit_id": 1}
 
@@ -29,6 +34,8 @@ async def test_modbus_sensors(hass, entity_registry: er.EntityRegistry, mock_mod
     assert _state(hass, entity_registry, "grid_power").state == "-1277"
     assert _state(hass, entity_registry, "state").state == "standby"
     assert float(_state(hass, entity_registry, "charged_energy_total").state) == 2097.018
+    assert float(_state(hass, entity_registry, "usable_charge_energy").state) == 5.867
+    assert _state(hass, entity_registry, "available_charge_power").state == "2500"
     # no credentials -> no web sensors
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, "123456789_soh") is None
 
@@ -52,3 +59,18 @@ async def test_web_sensors(hass, entity_registry: er.EntityRegistry, mock_modbus
 async def test_unload(hass, mock_modbus, mock_web):
     entry = await _setup(hass, DATA)
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_counter_drop_is_ignored(
+    hass, entity_registry: er.EntityRegistry, mock_modbus, mock_web
+):
+    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
+    restarted = copy.deepcopy(WEB_DATA)
+    restarted["pulse"]["procImg"]["counters"]["energyCounterAcIn_Ws"] = 0
+    with patch(
+        "custom_components.varta_pulse_neo_local.api.WebApiClient.data",
+        AsyncMock(return_value=restarted),
+    ):
+        await entry.runtime_data.web.async_refresh()
+        await hass.async_block_till_done()
+    assert float(_state(hass, entity_registry, "charged_energy").state) == 2.0

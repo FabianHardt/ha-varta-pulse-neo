@@ -17,6 +17,16 @@
           "username": "Benutzer",
           "password": "Passwort"
         }
+      },
+      "reconfigure": {
+        "description": "Verbindung ändern, z. B. wenn der Speicher eine neue IP-Adresse bekommen hat. Passwort leer lassen, um das gespeicherte zu behalten. Benutzer und Passwort leeren, um nur Modbus zu nutzen.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus-Geräte-ID",
+          "username": "Benutzer der Weboberfläche",
+          "password": "Passwort der Weboberfläche"
+        }
       }
     },
     "error": {
@@ -27,7 +37,9 @@
     },
     "abort": {
       "already_configured": "Dieser Speicher ist bereits eingerichtet.",
-      "reauth_successful": "Anmeldung aktualisiert."
+      "reauth_successful": "Anmeldung aktualisiert.",
+      "reconfigure_successful": "Verbindung aktualisiert.",
+      "wrong_device": "Das ist ein anderer Speicher (andere Seriennummer)."
     }
   },
   "options": {
@@ -191,6 +203,21 @@
       },
       "max_discharge_power": {
         "name": "Maximale Entladeleistung"
+      },
+      "usable_discharge_energy": {
+        "name": "Nutzbare Energie (Entladen)"
+      },
+      "usable_charge_energy": {
+        "name": "Freie Kapazität (Laden)"
+      },
+      "available_charge_power": {
+        "name": "Verfügbare Ladeleistung"
+      },
+      "available_discharge_power": {
+        "name": "Verfügbare Entladeleistung"
+      },
+      "reactive_power": {
+        "name": "Blindleistung"
       }
     }
   }

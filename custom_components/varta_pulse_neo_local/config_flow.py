@@ -20,6 +20,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .api import WebApiAuthError, WebApiClient, WebApiError
 from .const import (
@@ -42,7 +43,9 @@ USER_SCHEMA = vol.Schema(
             vol.Coerce(int), vol.Range(min=0, max=255)
         ),
         vol.Optional(CONF_USERNAME): str,
-        vol.Optional(CONF_PASSWORD): str,
+        vol.Optional(CONF_PASSWORD): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
     }
 )
 
@@ -71,37 +74,66 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
         await client.login()
         await client.data()
 
+    async def _validate(self, user_input: dict[str, Any]) -> tuple[str | None, dict[str, str]]:
+        has_user = bool(user_input.get(CONF_USERNAME))
+        has_pass = bool(user_input.get(CONF_PASSWORD))
+        if has_user != has_pass:
+            return None, {"base": "incomplete_credentials"}
+        try:
+            serial = await self._check_modbus(user_input)
+            if has_user:
+                await self._check_web(
+                    user_input[CONF_HOST], user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
+                )
+        except ModbusError:
+            return None, {"base": "cannot_connect"}
+        except WebApiAuthError:
+            return None, {"base": "invalid_auth"}
+        except WebApiError:
+            return None, {"base": "web_cannot_connect"}
+        return serial, {}
+
+    @staticmethod
+    def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in user_input.items() if v not in (None, "")}
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            has_user = bool(user_input.get(CONF_USERNAME))
-            has_pass = bool(user_input.get(CONF_PASSWORD))
-            try:
-                serial = await self._check_modbus(user_input)
-                if has_user != has_pass:
-                    errors["base"] = "incomplete_credentials"
-                elif has_user:
-                    await self._check_web(
-                        user_input[CONF_HOST],
-                        user_input[CONF_USERNAME],
-                        user_input[CONF_PASSWORD],
-                    )
-            except ModbusError:
-                errors["base"] = "cannot_connect"
-            except WebApiAuthError:
-                errors["base"] = "invalid_auth"
-            except WebApiError:
-                errors["base"] = "web_cannot_connect"
+            serial, errors = await self._validate(user_input)
             if not errors:
                 await self.async_set_unique_id(serial)
                 self._abort_if_unique_id_configured(updates={CONF_HOST: user_input[CONF_HOST]})
-                return self.async_create_entry(
-                    title=f"VARTA {MODEL}",
-                    data={k: v for k, v in user_input.items() if v not in (None, "")},
-                )
+                return self.async_create_entry(title=f"VARTA {MODEL}", data=self._clean(user_input))
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            if (
+                not user_input.get(CONF_PASSWORD)
+                and user_input.get(CONF_USERNAME)
+                and user_input[CONF_USERNAME] == entry.data.get(CONF_USERNAME)
+            ):
+                user_input = {**user_input, CONF_PASSWORD: entry.data[CONF_PASSWORD]}
+            serial, errors = await self._validate(user_input)
+            if not errors:
+                await self.async_set_unique_id(serial)
+                self._abort_if_unique_id_mismatch(reason="wrong_device")
+                return self.async_update_reload_and_abort(entry, data=self._clean(user_input))
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                USER_SCHEMA,
+                {k: v for k, v in (user_input or entry.data).items() if k != CONF_PASSWORD},
+            ),
             errors=errors,
         )
 
