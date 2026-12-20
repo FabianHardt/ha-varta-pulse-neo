@@ -111,7 +111,7 @@ WEB_DATA = {
             "gridVoltage_V": 231,
             "counters": {
                 "countActiveMinutes_m": 600,
-                "energyCounterBattIn_Ws": 7_200_000,
+                "energyCounterAcIn_Ws": 7_200_000,
                 "energyCounterHouseIn_Ws": 36_000_000,
             },
         },
@@ -119,7 +119,12 @@ WEB_DATA = {
         "invAct": {"fanSpd_dPct": 125},
     }
 }
-WEB_ERRORS = {"active_errors": [], "na_errors": []}
+WEB_ERRORS = {
+    "active_errors": [
+        {"ERRENUM": "ERR_TEST", "DESCREN": "Test error", "LastSeen": "2026-12-20 12:00:00"}
+    ],
+    "na_errors": [],
+}
 
 
 def block_with(**overrides: int) -> list[int]:

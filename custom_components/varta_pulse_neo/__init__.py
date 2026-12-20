@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import aiohttp
 from homeassistant.const import (
     CONF_HOST,
     CONF_PASSWORD,
@@ -38,7 +39,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: VartaConfigEntry) -> boo
 
     # Own session: the device uses a self-signed certificate and a login cookie.
     web_client = WebApiClient(
-        async_create_clientsession(hass, verify_ssl=False),
+        async_create_clientsession(
+            hass, verify_ssl=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+        ),
         host,
         entry.data.get(CONF_USERNAME),
         entry.data.get(CONF_PASSWORD),

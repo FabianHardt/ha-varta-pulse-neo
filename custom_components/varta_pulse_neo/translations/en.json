@@ -176,6 +176,21 @@
           "shutdown": "Shutdown",
           "off": "Off"
         }
+      },
+      "battery_charged_energy": {
+        "name": "Charged energy (DC)"
+      },
+      "battery_discharged_energy": {
+        "name": "Discharged energy (DC)"
+      },
+      "ems_temperature": {
+        "name": "EMS temperature"
+      },
+      "max_charge_power": {
+        "name": "Maximum charge power"
+      },
+      "max_discharge_power": {
+        "name": "Maximum discharge power"
       }
     }
   }

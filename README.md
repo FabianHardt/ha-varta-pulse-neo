@@ -13,9 +13,10 @@ the integration never writes to the battery.
 - Set up from the UI, one device per battery (identified by its serial number)
 - Fast Modbus values (default every 10 s): state of charge, battery power, charge and discharge power,
   grid power, state, grid frequency, installed capacity, charged energy counter
-- With web interface credentials (every 60 s): state of health, charge cycles, energy counters
-  (charged, grid import/export), grid voltage and currents, battery voltage and current, cell voltages,
-  module, ambient and inverter temperatures, fan speed, active errors
+- With web interface credentials (every 60 s): state of health, charge cycles, operating time,
+  energy counters (charged / discharged on the AC side and at the battery, grid import / export),
+  grid voltage and currents, battery voltage and current, cell voltages, module, ambient, inverter
+  and EMS temperatures, fan speed, power limits, active errors (with details as attributes)
 - Energy-dashboard ready: power and energy sensors carry the right device and state classes
 - Diagnostics download (credentials redacted)
 
@@ -58,7 +59,7 @@ The Modbus polling interval can be changed in the integration's options.
 | 1066 | int16 | Battery active power in W (positive = charging) |
 | 1067 | int16 | Apparent power in VA |
 | 1068 | uint16 | State of charge in % |
-| 1069 | uint32, low word first | Charged energy counter in Wh |
+| 1069 | uint32, low word first | Charged energy counter (AC side) in Wh |
 | 1071 | uint16 | Installed capacity in 10 Wh |
 | 1072 | uint16 | Error code |
 | 1078 | int16 | Grid power in W (negative = import) |

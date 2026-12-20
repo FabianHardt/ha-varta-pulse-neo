@@ -176,6 +176,21 @@
           "shutdown": "Heruntergefahren",
           "off": "Aus"
         }
+      },
+      "battery_charged_energy": {
+        "name": "Geladene Energie (DC)"
+      },
+      "battery_discharged_energy": {
+        "name": "Entladene Energie (DC)"
+      },
+      "ems_temperature": {
+        "name": "EMS-Temperatur"
+      },
+      "max_charge_power": {
+        "name": "Maximale Ladeleistung"
+      },
+      "max_discharge_power": {
+        "name": "Maximale Entladeleistung"
       }
     }
   }

@@ -40,7 +40,9 @@ async def test_web_sensors(hass, entity_registry: er.EntityRegistry, mock_modbus
     assert float(_state(hass, entity_registry, "charged_energy").state) == 2.0
     assert float(_state(hass, entity_registry, "grid_import_energy").state) == 10.0
     assert _state(hass, entity_registry, "module_temperature").state == "21"
-    assert _state(hass, entity_registry, "active_errors").state == "0"
+    errors = _state(hass, entity_registry, "active_errors")
+    assert errors.state == "1"
+    assert errors.attributes["errors"][0]["code"] == "ERR_TEST"
     # counters missing on the device are not created
     assert (
         entity_registry.async_get_entity_id("sensor", DOMAIN, "123456789_discharged_energy") is None

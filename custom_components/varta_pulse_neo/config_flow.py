@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+import aiohttp
 import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -60,7 +61,9 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _check_web(self, host: str, username: str, password: str) -> None:
         client = WebApiClient(
-            async_create_clientsession(self.hass, verify_ssl=False),
+            async_create_clientsession(
+                self.hass, verify_ssl=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+            ),
             host,
             username,
             password,
