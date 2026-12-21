@@ -19,7 +19,7 @@ from homeassistant.const import (
     UnitOfPower,
     UnitOfReactivePower,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pyvartapulseneo import ModbusData, State
 
@@ -188,16 +188,28 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     runtime = entry.runtime_data
-    entities: list[SensorEntity] = [
+    async_add_entities(
         VartaModbusSensor(runtime.modbus, entry, description) for description in MODBUS_SENSORS
-    ]
-    if runtime.web is not None:
-        entities.extend(
-            VartaWebSensor(runtime.web, entry, description)
+    )
+    if (web := runtime.web) is None:
+        return
+
+    added = False
+
+    @callback
+    def add_web_sensors() -> None:
+        nonlocal added
+        if added or web.data is None:
+            return
+        added = True
+        async_add_entities(
+            VartaWebSensor(web, entry, description)
             for description in WEB_SENSORS
-            if description.exists_fn(runtime.web.data)
+            if description.exists_fn(web.data)
         )
-    async_add_entities(entities)
+
+    entry.async_on_unload(web.async_add_listener(add_web_sensors))
+    add_web_sensors()
 
 
 class VartaModbusSensor(VartaEntity[ModbusCoordinator], SensorEntity):

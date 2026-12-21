@@ -48,7 +48,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: VartaConfigEntry) -> boo
 
     await modbus.async_config_entry_first_refresh()
     if web is not None:
-        await web.async_config_entry_first_refresh()
+        # Optional: Modbus keeps working while the web interface is down; its sensors follow once it answers.
+        await web.async_refresh()
 
     entry.runtime_data = VartaRuntimeData(modbus=modbus, web=web, info=info)
     entry.async_on_unload(entry.add_update_listener(_async_reload))

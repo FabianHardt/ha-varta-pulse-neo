@@ -18,6 +18,9 @@ the integration never writes to the battery.
   energy counters (charged / discharged on the AC side and at the battery, grid import / export),
   grid voltage and currents, battery voltage and current, cell voltages, module, ambient, inverter
   and EMS temperatures, fan speed, power limits, active errors (with details as attributes)
+- The web interface is optional at runtime: if it is down or rejects the login when Home Assistant
+  starts, the Modbus sensors run anyway; the web sensors are added once it answers, and a rejected
+  login asks for new credentials
 - Energy-dashboard ready: power and energy sensors carry the right device and state classes
 - Energy counters are guarded: a reading that goes backwards (the EMS briefly reports 0 while it
   restarts) or jumps by more than 10 kW worth of energy is ignored, so it does not show up as a meter
