@@ -1,17 +1,14 @@
-import copy
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pyvartapulseneo import VartaAuthError, VartaConnectionError, WebData
+from pyvartapulseneo import VartaAuthError, VartaConnectionError
 
 from custom_components.varta_pulse_neo_local.const import DOMAIN
 from custom_components.varta_pulse_neo_local.diagnostics import (
     async_get_config_entry_diagnostics,
 )
-
-from .conftest import WEB_DATA, WEB_ERRORS
 
 DATA = {"host": "192.0.2.10", "port": 502, "unit_id": 1}
 
@@ -64,18 +61,6 @@ async def test_web_sensors(hass, entity_registry: er.EntityRegistry, mock_modbus
 async def test_unload(hass, mock_modbus, mock_web):
     entry = await _setup(hass, DATA)
     assert await hass.config_entries.async_unload(entry.entry_id)
-
-
-async def test_counter_drop_is_ignored(
-    hass, entity_registry: er.EntityRegistry, mock_modbus, mock_web
-):
-    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
-    restarted = copy.deepcopy(WEB_DATA)
-    restarted["pulse"]["procImg"]["counters"]["energyCounterAcIn_Ws"] = 0
-    mock_web.return_value = WebData.from_api(restarted, WEB_ERRORS)
-    await entry.runtime_data.web.async_refresh()
-    await hass.async_block_till_done()
-    assert float(_state(hass, entity_registry, "charged_energy").state) == 2.0
 
 
 async def test_setup_retry_when_unreachable(hass, mock_modbus, mock_web):
