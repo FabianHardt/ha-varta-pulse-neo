@@ -95,6 +95,10 @@ for this connection only.
 
 ## Development
 
+Since 0.3.0 the device communication lives in the separate library
+[pyvartapulseneo](https://github.com/FabianHardt/pyvartapulseneo) (on PyPI); Home Assistant installs it
+automatically.
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements_test.txt

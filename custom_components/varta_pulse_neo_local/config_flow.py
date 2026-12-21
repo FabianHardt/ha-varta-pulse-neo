@@ -21,8 +21,8 @@ from homeassistant.const import (
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from pyvartapulseneo import ModbusClient, VartaAuthError, VartaError, WebClient
 
-from .api import WebApiAuthError, WebApiClient, WebApiError
 from .const import (
     CONF_UNIT_ID,
     DEFAULT_PORT,
@@ -31,7 +31,6 @@ from .const import (
     DOMAIN,
     MODEL,
 )
-from .modbus import ModbusClient, ModbusError, read_all
 
 USER_SCHEMA = vol.Schema(
     {
@@ -56,40 +55,38 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def _check_modbus(self, data: Mapping[str, Any]) -> str:
-        client = ModbusClient(data[CONF_HOST], data[CONF_PORT], data[CONF_UNIT_ID])
-        try:
-            return (await read_all(client)).serial
-        finally:
-            await client.close()
+        async with ModbusClient(data[CONF_HOST], data[CONF_PORT], data[CONF_UNIT_ID]) as client:
+            return (await client.read()).serial
 
     async def _check_web(self, host: str, username: str, password: str) -> None:
-        client = WebApiClient(
-            async_create_clientsession(
-                self.hass, verify_ssl=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
-            ),
+        client = WebClient(
             host,
             username,
             password,
+            session=async_create_clientsession(
+                self.hass, verify_ssl=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+            ),
         )
         await client.login()
-        await client.data()
+        await client.read()
 
     async def _validate(self, user_input: dict[str, Any]) -> tuple[str | None, dict[str, str]]:
         has_user = bool(user_input.get(CONF_USERNAME))
         has_pass = bool(user_input.get(CONF_PASSWORD))
         if has_user != has_pass:
             return None, {"base": "incomplete_credentials"}
+        serial: str | None = None
         try:
             serial = await self._check_modbus(user_input)
             if has_user:
                 await self._check_web(
                     user_input[CONF_HOST], user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
                 )
-        except ModbusError:
-            return None, {"base": "cannot_connect"}
-        except WebApiAuthError:
+        except VartaAuthError:
             return None, {"base": "invalid_auth"}
-        except WebApiError:
+        except VartaError:
+            if serial is None:
+                return None, {"base": "cannot_connect"}
             return None, {"base": "web_cannot_connect"}
         return serial, {}
 
@@ -157,9 +154,9 @@ class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
                     user_input[CONF_USERNAME],
                     user_input[CONF_PASSWORD],
                 )
-            except WebApiAuthError:
+            except VartaAuthError:
                 errors["base"] = "invalid_auth"
-            except WebApiError:
+            except VartaError:
                 errors["base"] = "web_cannot_connect"
             else:
                 self.hass.config_entries.async_update_entry(

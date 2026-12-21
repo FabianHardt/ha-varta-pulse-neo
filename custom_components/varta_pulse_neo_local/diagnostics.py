@@ -21,5 +21,5 @@ async def async_get_config_entry_diagnostics(
         "options": dict(entry.options),
         "info": runtime.info,
         "modbus": asdict(runtime.modbus.data) if runtime.modbus.data else None,
-        "web": runtime.web.data if runtime.web else None,
+        "web": runtime.web.data.raw if runtime.web and runtime.web.data else None,
     }

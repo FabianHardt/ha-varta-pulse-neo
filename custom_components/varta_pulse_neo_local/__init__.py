@@ -13,8 +13,8 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from pyvartapulseneo import ModbusClient, VartaError, WebClient
 
-from .api import WebApiClient, WebApiError
 from .const import CONF_UNIT_ID, DEFAULT_SCAN_INTERVAL
 from .coordinator import (
     ModbusCoordinator,
@@ -22,7 +22,6 @@ from .coordinator import (
     VartaRuntimeData,
     WebCoordinator,
 )
-from .modbus import ModbusClient
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -38,17 +37,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: VartaConfigEntry) -> boo
     )
 
     # Own session: the device uses a self-signed certificate and a login cookie.
-    web_client = WebApiClient(
-        async_create_clientsession(
-            hass, verify_ssl=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
-        ),
+    web_client = WebClient(
         host,
         entry.data.get(CONF_USERNAME),
         entry.data.get(CONF_PASSWORD),
+        session=async_create_clientsession(
+            hass, verify_ssl=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+        ),
     )
     try:
         info = await web_client.info()
-    except WebApiError:
+    except VartaError:
         info = {}
 
     web = WebCoordinator(hass, entry, web_client) if web_client.has_credentials else None
