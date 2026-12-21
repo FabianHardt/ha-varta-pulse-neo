@@ -101,3 +101,31 @@ async def test_diagnostics_redact_credentials(hass, mock_modbus, mock_web):
     assert diag["entry"]["password"] == "**REDACTED**"
     assert diag["entry"]["username"] == "**REDACTED**"
     assert diag["modbus"]["soc"] == 55
+
+
+async def test_web_down_at_startup_adds_sensors_later(
+    hass, entity_registry, mock_modbus, mock_web, caplog
+):
+    data = mock_web.return_value
+    mock_web.side_effect = VartaConnectionError("down")
+    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
+    assert entry.state is ConfigEntryState.LOADED
+    assert _state(hass, entity_registry, "soc").state == "55"
+    assert entity_registry.async_get_entity_id("sensor", DOMAIN, "123456789_soh") is None
+
+    mock_web.side_effect = None
+    mock_web.return_value = data
+    await entry.runtime_data.web.async_refresh()
+    await hass.async_block_till_done()
+    await entry.runtime_data.web.async_refresh()
+    await hass.async_block_till_done()
+    assert _state(hass, entity_registry, "soh").state != "unavailable"
+    assert "already exists" not in caplog.text
+
+
+async def test_web_login_rejected_at_startup_starts_reauth(hass, mock_modbus, mock_web):
+    mock_web.side_effect = VartaAuthError("rejected")
+    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
+    assert entry.state is ConfigEntryState.LOADED
+    flows = hass.config_entries.flow.async_progress()
+    assert [flow["context"]["source"] for flow in flows] == ["reauth"]
