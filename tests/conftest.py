@@ -3,8 +3,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 import pytest
-
-from custom_components.varta_pulse_neo_local.modbus import decode
+from pyvartapulseneo import WebData, decode
 
 # Registers 1000..1091 as read from a real pulse neo (SoC 0, standby).
 REAL_BLOCK = [
@@ -142,34 +141,21 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 @pytest.fixture
 def mock_modbus():
     data = decode(block_with(r1066=-1500, r1068=55), 0)
-    with (
-        patch(
-            "custom_components.varta_pulse_neo_local.coordinator.read_all",
-            AsyncMock(return_value=data),
-        ) as coordinator_read,
-        patch(
-            "custom_components.varta_pulse_neo_local.config_flow.read_all",
-            AsyncMock(return_value=data),
-        ),
-    ):
-        yield coordinator_read
+    with patch("pyvartapulseneo.ModbusClient.read", AsyncMock(return_value=data)) as read:
+        yield read
 
 
 @pytest.fixture
 def mock_web():
     with (
-        patch("custom_components.varta_pulse_neo_local.api.WebApiClient.login", AsyncMock()),
+        patch("pyvartapulseneo.WebClient.login", AsyncMock()),
         patch(
-            "custom_components.varta_pulse_neo_local.api.WebApiClient.info",
+            "pyvartapulseneo.WebClient.info",
             AsyncMock(return_value={"pulse": {"emsSwVersion": "2.60.6"}}),
         ),
         patch(
-            "custom_components.varta_pulse_neo_local.api.WebApiClient.data",
-            AsyncMock(return_value=WEB_DATA),
-        ),
-        patch(
-            "custom_components.varta_pulse_neo_local.api.WebApiClient.errors",
-            AsyncMock(return_value=WEB_ERRORS),
-        ),
+            "pyvartapulseneo.WebClient.read",
+            AsyncMock(return_value=WebData.from_api(WEB_DATA, WEB_ERRORS)),
+        ) as read,
     ):
-        yield
+        yield read

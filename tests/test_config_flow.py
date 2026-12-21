@@ -1,12 +1,11 @@
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pyvartapulseneo import VartaAuthError, VartaConnectionError
 
-from custom_components.varta_pulse_neo_local.api import WebApiAuthError
 from custom_components.varta_pulse_neo_local.const import DOMAIN
-from custom_components.varta_pulse_neo_local.modbus import ModbusError
 
 USER_INPUT = {"host": "192.0.2.10", "port": 502, "unit_id": 1}
 
@@ -35,26 +34,29 @@ async def test_with_credentials(hass, mock_modbus, mock_web):
     assert result["data"]["username"] == "user"
 
 
-async def test_cannot_connect(hass):
+async def test_cannot_connect(hass, mock_modbus):
     result = await _start(hass)
-    with patch(
-        "custom_components.varta_pulse_neo_local.config_flow.read_all",
-        AsyncMock(side_effect=ModbusError("down")),
-    ):
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+    mock_modbus.side_effect = VartaConnectionError("down")
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
     assert result["errors"] == {"base": "cannot_connect"}
 
 
-async def test_invalid_auth(hass, mock_modbus):
+async def test_invalid_auth(hass, mock_modbus, mock_web):
     result = await _start(hass)
-    with patch(
-        "custom_components.varta_pulse_neo_local.api.WebApiClient.login",
-        AsyncMock(side_effect=WebApiAuthError("no")),
-    ):
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {**USER_INPUT, "username": "u", "password": "p"}
-        )
+    mock_web.side_effect = VartaAuthError("no")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, "username": "u", "password": "p"}
+    )
     assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_web_cannot_connect(hass, mock_modbus, mock_web):
+    result = await _start(hass)
+    mock_web.side_effect = VartaConnectionError("down")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, "username": "u", "password": "p"}
+    )
+    assert result["errors"] == {"base": "web_cannot_connect"}
 
 
 async def test_incomplete_credentials(hass, mock_modbus):

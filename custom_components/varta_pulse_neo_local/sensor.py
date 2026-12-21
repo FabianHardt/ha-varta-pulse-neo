@@ -23,10 +23,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from pyvartapulseneo import ModbusData, State
 
 from .const import DOMAIN, MANUFACTURER, MODEL
 from .coordinator import ModbusCoordinator, VartaConfigEntry, WebCoordinator
-from .modbus import STATES, ModbusData
 from .web_sensors import WEB_SENSORS, VartaWebSensorDescription
 
 
@@ -94,7 +94,7 @@ MODBUS_SENSORS: tuple[VartaModbusSensorDescription, ...] = (
         key="state",
         translation_key="state",
         device_class=SensorDeviceClass.ENUM,
-        options=list(STATES.values()),
+        options=[state.value for state in State],
         value_fn=lambda d: d.state,
     ),
     VartaModbusSensorDescription(
@@ -262,4 +262,4 @@ class VartaWebSensor(CoordinatorEntity[WebCoordinator], SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if self.entity_description.attributes_fn is None:
             return None
-        return self.entity_description.attributes_fn(self.coordinator.data or {})
+        return self.entity_description.attributes_fn(self.coordinator.data)
