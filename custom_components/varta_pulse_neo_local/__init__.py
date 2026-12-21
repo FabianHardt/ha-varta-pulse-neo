@@ -7,7 +7,6 @@ from homeassistant.const import (
     CONF_HOST,
     CONF_PASSWORD,
     CONF_PORT,
-    CONF_SCAN_INTERVAL,
     CONF_USERNAME,
     Platform,
 )
@@ -15,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from pyvartapulseneo import ModbusClient, VartaError, WebClient
 
-from .const import CONF_UNIT_ID, DEFAULT_SCAN_INTERVAL
+from .const import CONF_UNIT_ID
 from .coordinator import (
     ModbusCoordinator,
     VartaConfigEntry,
@@ -29,12 +28,7 @@ PLATFORMS = [Platform.SENSOR]
 async def async_setup_entry(hass: HomeAssistant, entry: VartaConfigEntry) -> bool:
     host = entry.data[CONF_HOST]
     client = ModbusClient(host, entry.data[CONF_PORT], entry.data[CONF_UNIT_ID])
-    modbus = ModbusCoordinator(
-        hass,
-        entry,
-        client,
-        entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-    )
+    modbus = ModbusCoordinator(hass, entry, client)
 
     # Own session: the device uses a self-signed certificate and a login cookie.
     web_client = WebClient(

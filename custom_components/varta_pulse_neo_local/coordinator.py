@@ -4,7 +4,6 @@ import dataclasses
 import logging
 import time
 from dataclasses import dataclass
-from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -20,7 +19,7 @@ from pyvartapulseneo import (
     WebData,
 )
 
-from .const import DOMAIN, WEB_SCAN_INTERVAL
+from .const import DOMAIN, MODBUS_SCAN_INTERVAL, WEB_SCAN_INTERVAL
 from .counter import CounterGuard
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,14 +41,13 @@ class ModbusCoordinator(DataUpdateCoordinator[ModbusData]):
         hass: HomeAssistant,
         entry: VartaConfigEntry,
         client: ModbusClient,
-        interval: int,
     ) -> None:
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=f"{DOMAIN} modbus",
-            update_interval=timedelta(seconds=interval),
+            update_interval=MODBUS_SCAN_INTERVAL,
         )
         self.client = client
         self._charged = CounterGuard()

@@ -1,10 +1,15 @@
 import copy
+from unittest.mock import AsyncMock, patch
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pyvartapulseneo import WebData
+from pyvartapulseneo import VartaAuthError, VartaConnectionError, WebData
 
 from custom_components.varta_pulse_neo_local.const import DOMAIN
+from custom_components.varta_pulse_neo_local.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 
 from .conftest import WEB_DATA, WEB_ERRORS
 
@@ -71,3 +76,43 @@ async def test_counter_drop_is_ignored(
     await entry.runtime_data.web.async_refresh()
     await hass.async_block_till_done()
     assert float(_state(hass, entity_registry, "charged_energy").state) == 2.0
+
+
+async def test_setup_retry_when_unreachable(hass, mock_modbus, mock_web):
+    mock_modbus.side_effect = VartaConnectionError("down")
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="123456789", data=DATA)
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_web_auth_failure_starts_reauth(hass, mock_modbus, mock_web):
+    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
+    mock_web.side_effect = VartaAuthError("expired")
+    await entry.runtime_data.web.async_refresh()
+    await hass.async_block_till_done()
+    flows = hass.config_entries.flow.async_progress()
+    assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+
+
+async def test_web_unreachable_keeps_modbus(hass, entity_registry, mock_modbus, mock_web):
+    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
+    mock_web.side_effect = VartaConnectionError("down")
+    await entry.runtime_data.web.async_refresh()
+    await hass.async_block_till_done()
+    assert _state(hass, entity_registry, "soh").state == "unavailable"
+    assert _state(hass, entity_registry, "soc").state == "55"
+
+
+async def test_info_unreachable(hass, entity_registry, mock_modbus, mock_web):
+    with patch("pyvartapulseneo.WebClient.info", AsyncMock(side_effect=VartaConnectionError("x"))):
+        await _setup(hass, DATA)
+    assert _state(hass, entity_registry, "soc").state == "55"
+
+
+async def test_diagnostics_redact_credentials(hass, mock_modbus, mock_web):
+    entry = await _setup(hass, {**DATA, "username": "u", "password": "p"})
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["entry"]["password"] == "**REDACTED**"
+    assert diag["entry"]["username"] == "**REDACTED**"
+    assert diag["modbus"]["soc"] == 55

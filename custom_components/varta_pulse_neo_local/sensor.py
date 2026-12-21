@@ -20,13 +20,11 @@ from homeassistant.const import (
     UnitOfReactivePower,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from pyvartapulseneo import ModbusData, State
 
-from .const import DOMAIN, MANUFACTURER, MODEL
 from .coordinator import ModbusCoordinator, VartaConfigEntry, WebCoordinator
+from .entity import VartaEntity
 from .web_sensors import WEB_SENSORS, VartaWebSensorDescription
 
 
@@ -184,75 +182,34 @@ MODBUS_SENSORS: tuple[VartaModbusSensorDescription, ...] = (
 )
 
 
-def device_info(entry: VartaConfigEntry) -> DeviceInfo:
-    data = entry.runtime_data.modbus.data
-    pulse = entry.runtime_data.info.get("pulse", {})
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
-        manufacturer=MANUFACTURER,
-        model=MODEL,
-        serial_number=data.serial,
-        sw_version=pulse.get("emsSwVersion") or data.ems_version,
-        configuration_url=f"https://{entry.data['host']}",
-    )
-
-
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: VartaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    info = device_info(entry)
     runtime = entry.runtime_data
     entities: list[SensorEntity] = [
-        VartaModbusSensor(runtime.modbus, entry, description, info)
-        for description in MODBUS_SENSORS
+        VartaModbusSensor(runtime.modbus, entry, description) for description in MODBUS_SENSORS
     ]
     if runtime.web is not None:
         entities.extend(
-            VartaWebSensor(runtime.web, entry, description, info)
+            VartaWebSensor(runtime.web, entry, description)
             for description in WEB_SENSORS
             if description.exists_fn(runtime.web.data)
         )
     async_add_entities(entities)
 
 
-class VartaModbusSensor(CoordinatorEntity[ModbusCoordinator], SensorEntity):
-    _attr_has_entity_name = True
+class VartaModbusSensor(VartaEntity[ModbusCoordinator], SensorEntity):
     entity_description: VartaModbusSensorDescription
-
-    def __init__(
-        self,
-        coordinator: ModbusCoordinator,
-        entry: VartaConfigEntry,
-        description: VartaModbusSensorDescription,
-        info: DeviceInfo,
-    ) -> None:
-        super().__init__(coordinator)
-        self.entity_description = description
-        self._attr_unique_id = f"{entry.unique_id}_{description.key}"
-        self._attr_device_info = info
 
     @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator.data)
 
 
-class VartaWebSensor(CoordinatorEntity[WebCoordinator], SensorEntity):
-    _attr_has_entity_name = True
+class VartaWebSensor(VartaEntity[WebCoordinator], SensorEntity):
     entity_description: VartaWebSensorDescription
-
-    def __init__(
-        self,
-        coordinator: WebCoordinator,
-        entry: VartaConfigEntry,
-        description: VartaWebSensorDescription,
-        info: DeviceInfo,
-    ) -> None:
-        super().__init__(coordinator)
-        self.entity_description = description
-        self._attr_unique_id = f"{entry.unique_id}_{description.key}"
-        self._attr_device_info = info
 
     @property
     def native_value(self) -> Any:
