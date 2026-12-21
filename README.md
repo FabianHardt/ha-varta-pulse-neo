@@ -48,7 +48,8 @@ Settings → Devices & services → Add integration → **VARTA pulse neo**.
 | Modbus unit ID | 1 | |
 | Username / password | empty | Optional: the customer login of the battery's web interface (`https://<ip>`). Enables the extra sensors. |
 
-The Modbus polling interval can be changed in the integration's options.
+Modbus is polled every 10 s, the web interface every 60 s. Since 0.4.0 the interval is fixed, as Home
+Assistant requires for its integrations; a value set in the options of an older version is ignored.
 
 ### Upgrading from 0.1.x
 

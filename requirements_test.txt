@@ -1,4 +1,5 @@
 pyvartapulseneo==0.1.0
+pytest-cov
 pytest-homeassistant-custom-component
 # habluetooth 10 removed recover_adapter, which the test fixtures still patch
 habluetooth<10

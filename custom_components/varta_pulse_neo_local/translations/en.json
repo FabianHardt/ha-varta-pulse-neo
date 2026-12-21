@@ -9,6 +9,13 @@
           "unit_id": "Modbus unit ID",
           "username": "Web interface username",
           "password": "Web interface password"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the battery. Give it a fixed address in your router.",
+          "port": "Modbus TCP port, 502 unless changed on the battery.",
+          "unit_id": "Modbus unit ID, 1 unless changed on the battery.",
+          "username": "Optional: the customer login of the battery's web interface. Enables the extra sensors.",
+          "password": "Optional: the password of that login."
         }
       },
       "reauth_confirm": {
@@ -16,6 +23,10 @@
         "data": {
           "username": "Username",
           "password": "Password"
+        },
+        "data_description": {
+          "username": "The customer login of the battery's web interface.",
+          "password": "The password of that login."
         }
       },
       "reconfigure": {
@@ -26,6 +37,13 @@
           "unit_id": "Modbus unit ID",
           "username": "Web interface username",
           "password": "Web interface password"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the battery. Give it a fixed address in your router.",
+          "port": "Modbus TCP port, 502 unless changed on the battery.",
+          "unit_id": "Modbus unit ID, 1 unless changed on the battery.",
+          "username": "Optional: the customer login of the battery's web interface. Enables the extra sensors.",
+          "password": "Leave empty to keep the stored password."
         }
       }
     },
@@ -40,15 +58,6 @@
       "reauth_successful": "Login updated.",
       "reconfigure_successful": "Connection updated.",
       "wrong_device": "This is a different battery (other serial number)."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "data": {
-          "scan_interval": "Modbus polling interval (seconds)"
-        }
-      }
     }
   },
   "entity": {

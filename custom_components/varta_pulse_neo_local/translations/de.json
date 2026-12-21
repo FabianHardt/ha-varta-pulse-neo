@@ -9,6 +9,13 @@
           "unit_id": "Modbus-Geräte-ID",
           "username": "Benutzer der Weboberfläche",
           "password": "Passwort der Weboberfläche"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des Speichers. Vergib im Router eine feste Adresse.",
+          "port": "Modbus-TCP-Port, 502, sofern am Speicher nicht geändert.",
+          "unit_id": "Modbus-Unit-ID, 1, sofern am Speicher nicht geändert.",
+          "username": "Optional: der Kunden-Login der Weboberfläche des Speichers. Aktiviert die zusätzlichen Sensoren.",
+          "password": "Optional: das Passwort dieses Logins."
         }
       },
       "reauth_confirm": {
@@ -16,6 +23,10 @@
         "data": {
           "username": "Benutzer",
           "password": "Passwort"
+        },
+        "data_description": {
+          "username": "Der Kunden-Login der Weboberfläche des Speichers.",
+          "password": "Das Passwort dieses Logins."
         }
       },
       "reconfigure": {
@@ -26,6 +37,13 @@
           "unit_id": "Modbus-Geräte-ID",
           "username": "Benutzer der Weboberfläche",
           "password": "Passwort der Weboberfläche"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des Speichers. Vergib im Router eine feste Adresse.",
+          "port": "Modbus-TCP-Port, 502, sofern am Speicher nicht geändert.",
+          "unit_id": "Modbus-Unit-ID, 1, sofern am Speicher nicht geändert.",
+          "username": "Optional: der Kunden-Login der Weboberfläche des Speichers. Aktiviert die zusätzlichen Sensoren.",
+          "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
         }
       }
     },
@@ -40,15 +58,6 @@
       "reauth_successful": "Anmeldung aktualisiert.",
       "reconfigure_successful": "Verbindung aktualisiert.",
       "wrong_device": "Das ist ein anderer Speicher (andere Seriennummer)."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "data": {
-          "scan_interval": "Modbus-Abfrageintervall (Sekunden)"
-        }
-      }
     }
   },
   "entity": {
