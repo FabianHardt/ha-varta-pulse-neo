@@ -24,6 +24,8 @@ from .const import (
     MODEL,
 )
 
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
 USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST): str,
@@ -34,13 +36,13 @@ USER_SCHEMA = vol.Schema(
             vol.Coerce(int), vol.Range(min=0, max=255)
         ),
         vol.Optional(CONF_USERNAME): str,
-        vol.Optional(CONF_PASSWORD): TextSelector(
-            TextSelectorConfig(type=TextSelectorType.PASSWORD)
-        ),
+        vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
     }
 )
 
-REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): str})
+REAUTH_SCHEMA = vol.Schema(
+    {vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}
+)
 
 
 class VartaPulseNeoConfigFlow(ConfigFlow, domain=DOMAIN):
