@@ -13,7 +13,7 @@
     "pyvartapulseneo"
   ],
   "requirements": [
-    "pyvartapulseneo==0.2.0"
+    "pyvartapulseneo==0.2.1"
   ],
-  "version": "0.6.1"
+  "version": "0.6.2"
 }
