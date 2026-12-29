@@ -33,8 +33,11 @@ the integration never writes to the battery.
 
 ### HACS
 
-1. HACS → ⋮ → Custom repositories → add `https://github.com/FabianHardt/ha-varta-pulse-neo`, type *Integration*.
-2. Install **VARTA pulse neo** and restart Home Assistant.
+1. Open HACS, search for **VARTA pulse neo** and download it.
+2. Restart Home Assistant.
+
+If it does not show up yet, add `https://github.com/FabianHardt/ha-varta-pulse-neo` under
+HACS → ⋮ → Custom repositories, type *Integration*.
 
 ### Manual
 
